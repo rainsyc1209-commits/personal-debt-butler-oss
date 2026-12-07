@@ -1,0 +1,24 @@
+FROM node:24-bookworm-slim AS node-runtime
+FROM python:3.12-slim-bookworm
+
+COPY --from=node-runtime /usr/local/bin/node /usr/local/bin/node
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libstdc++6 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY --chown=10001:10001 app/config/ app/config/
+COPY --chown=10001:10001 app/public/ app/public/
+COPY --chown=10001:10001 app/server/ app/server/
+COPY --chown=10001:10001 app/calc/ app/calc/
+COPY --chown=10001:10001 engine/ engine/
+COPY --chown=10001:10001 scripts/demo-scenario.mjs scripts/phone-demo.mjs scripts/
+RUN mkdir -p /app/metrics && chown 10001:10001 /app/metrics
+
+ENV PHONE_DEMO_PUBLIC=1 PHONE_DEMO_HOST=0.0.0.0 PORT=10000
+EXPOSE 10000
+USER 10001:10001
+CMD ["node", "scripts/phone-demo.mjs"]

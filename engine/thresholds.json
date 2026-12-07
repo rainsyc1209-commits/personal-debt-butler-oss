@@ -1,0 +1,25 @@
+{
+  "admission": {
+    "query_1m_limit": 3,
+    "query_3m_limit": 6,
+    "debt_ratio_limit": 0.70,
+    "online_loan_limit": 3,
+    "card_utilization_limit": 0.70,
+    "good_query_max": 1,
+    "good_debt_ratio": 0.30,
+    "source": "专家经验，非银行或监管规则，2026-11-17专家定稿",
+    "user_visible": false
+  },
+  "comprehensive_cost": {"value": 0.3, "source": "专家经验，非银行或监管规则 E01", "user_visible": false},
+  "housing_fund_multiple": {"value": 50, "source": "专家经验，非银行或监管规则 E09", "user_visible": false},
+  "payment_income": {"value": 0.5, "source": "专家经验，非银行或监管规则 E01", "user_visible": true},
+  "debt_ratio": {"values": [0.5, 0.7], "source": "专家经验，非银行或监管规则 E05 E06", "user_visible": true},
+  "card_use": {"values": [0.3, 0.5, 0.7], "source": "专家经验，非银行或监管规则 E05", "user_visible": true},
+  "hard_queries": {"values": {"1": [2, 3, 5], "3": [5, 6, 9], "6": [8, 10]}, "source": "专家经验，非银行或监管规则 E05", "user_visible": true},
+  "part_time": {"values": {"platform": 0.5, "contract": 0.7}, "source": "专家经验，非银行或监管规则 E02", "user_visible": true},
+  "safety_cushion": {"values": [0.2, 0.3], "source": "专家经验，非银行或监管规则 E02", "user_visible": true},
+  "annual_reference": {"value": 0.1, "source": "专家经验，非银行或监管规则 E07", "user_visible": true},
+  "online_loan_annual": {"values": [0.18, 0.24], "source": "专家经验，非银行或监管规则 E07", "user_visible": true},
+  "credit_card_debt_factor": {"value": 0.1, "source": "专家经验，非银行或监管规则 E05 E06", "user_visible": true},
+  "assumable_fields": {"values": ["card_used", "upfront_fee", "prepay_penalty", "business_obligations", "emergency_reserve"], "source": "专家经验，非银行或监管规则 2026-11-10", "user_visible": true}
+}

@@ -1,0 +1,12 @@
+{
+  "scenario": "refi_scenarios",
+  "assumption_label": "演示假设：非实际合同",
+  "initial_cash": 100000,
+  "monthly_income": 50000,
+  "monthly_essentials": 10000,
+  "old_debts": [{"name":"旧债","principal":600000,"annual_rate":0.18,"months_left":36,"method":"等额本息","prepay_penalty":0}],
+  "new_loans": [{"name":"新贷","principal":800000,"annual_rate":0.05,"months":36,"method":"先息后本","upfront_fee":150000}],
+  "bridge": {"monthly_payment":20000,"months":3,"front_rate":0.05,"back_rate":0.08,"financing":800000,"basis":"累计月供且最后一月按结清余额","settlement":560000},
+  "plan2": {"type":"拒贷","back_fee_on_failure":false},
+  "relies_on_unsecured_refinance": false
+}

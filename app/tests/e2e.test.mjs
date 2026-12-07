@@ -1,0 +1,82 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { client } from './helpers.mjs';
+
+test('主路径 A · 三问、压力、跳过详细、引导、无法帮助、转人工', async t => {
+  const c = await client(t);
+  let view = await c.quick();
+  assert.equal(view.stage, 'choice');
+  assert.equal(view.pressure.display.R, '66.7%');
+  assert.equal(view.pressure.display.Y, '1.4 年');
+  assert.equal(view.pressure.display.S, '4,000 元');
+  assert.equal(view.contact, null);
+  view = await c.chat({ action: 'skip_details' });
+  assert.ok(view.options.some(option => option.label === '什么是合理的债务结构？'));
+  assert.ok(view.options.some(option => option.label.includes('银行、消金、网贷')));
+  const explanation = view.options.find(option => option.label.includes('什么是置换'));
+  assert.ok(explanation);
+  view = await c.chat({ action: 'guide', text: explanation.text });
+  assert.ok(view.messages.at(-1).text.includes('置换是'));
+  assert.equal(view.messages.at(-1).numbers_checked, true);
+  view = await c.chat('你能帮我做置换吗');
+  assert.ok(view.messages.at(-1).text.startsWith('这个我没办法帮你'));
+  assert.deepEqual(view.options.map(option => option.action), ['handoff', 'continue']);
+  view = await c.chat({ action: 'handoff' });
+  assert.equal(view.contact.phone, '400-000-0000（占位）');
+  const metrics = await c.ok('/api/metrics', 'GET', undefined, { Authorization: 'Bearer local-test-admin' });
+  assert.equal(metrics.trial_users, 1);
+  assert.equal(metrics.active_second_question_rate, 1);
+});
+
+test('主路径 B · 补充、两张模拟截图、逐笔确认、差异核对、详细报告、联系方式', async t => {
+  const c = await client(t);
+  await c.quick();
+  await c.chat({ action: 'detail' });
+  let view = await c.ok('/api/upload', 'POST', { kind: 'repayment_plan', pages: 2 });
+  assert.equal(view.stage, 'loan_confirm');
+  assert.equal((await c.ok('/api/loans')).loans.length, 0);
+  assert.equal(view.drafts[0].fields.find(field => field.key === 'remaining_principal').value, 9000);
+  assert.equal(view.drafts[0].rate.status, 'draft');
+  assert.equal(view.drafts[0].rate.annual_rate, null);
+  view = await c.chat('月供不对，是1200');
+  assert.equal(view.drafts[0].fields.find(field => field.key === 'monthly_payment').value, 1200);
+  view = await c.chat({ action: 'confirm_loan', request_id: 'confirm-first' });
+  assert.equal((await c.ok('/api/loans')).loans.length, 1);
+  // Lost-response retry must not confirm the next draft.
+  await c.chat({ action: 'confirm_loan', request_id: 'confirm-first' });
+  assert.equal((await c.ok('/api/loans')).loans.length, 1);
+  view = await c.chat({ action: 'confirm_loan' });
+  assert.equal(view.stage, 'sources');
+  const restored = await c.ok('/api/session');
+  assert.deepEqual(restored.messages, view.messages);
+  view = await c.chat({ action: 'done' });
+  assert.equal(view.stage, 'expense');
+  view = await c.chat('生活支出3000');
+  assert.equal(view.stage, 'difference');
+  view = await c.chat({ action: 'difference_detail' });
+  assert.equal(view.stage, 'free');
+  assert.equal(view.report.summary.total_debt, 33600);
+  assert.equal(view.report.summary.monthly_payment, 3000);
+  assert.ok(view.report.order.rates.every(rate => rate.status === 'ok'));
+  assert.ok(view.contact);
+  const saved = c.app.store.get(c.id);
+  assert.equal(saved.contacts.filter(contact => contact.shown_reason === 'report').length, 1);
+  assert.equal(saved.events.filter(event => event.name === 'list_complete').length, 1);
+});
+
+test('详细报告 · 月供与余额对不上时保留无法计算文案', async t => {
+  const c = await client(t, { env: {} });
+  await c.quick();
+  await c.chat({ action: 'detail' });
+  await c.ok('/api/upload', 'POST', { kind: 'repayment_plan' });
+  await c.chat('月供不对，是900');
+  await c.chat({ action: 'confirm_loan' });
+  await c.chat({ action: 'done' });
+  await c.chat('生活支出3000');
+  const view = await c.chat({ action: 'difference_detail' });
+  const message = '月供与余额对不上，无法计算年化';
+  assert.equal(view.report.loan_rates[0].display, message);
+  assert.equal(view.report.order.rates[0].status, 'unmatched');
+  assert.equal(view.report.order.unknown_count, 1);
+  assert.equal(view.report.highest, null);
+});

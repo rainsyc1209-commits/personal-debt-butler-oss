@@ -1,0 +1,163 @@
+{
+  "stable": {
+    "tier": "good",
+    "quick": {
+      "total_debt": 33600,
+      "monthly_payment": 2850,
+      "monthly_income": 15000
+    },
+    "profile": {
+      "monthly_income": 15000,
+      "essential_expense": 3000
+    },
+    "credit_summary": {
+      "queries_3m": 2,
+      "current_overdue": false
+    },
+    "loans": [
+      {
+        "loan_id": "fiction-stable-a",
+        "display_name": "网贷",
+        "type": "online_loan",
+        "remaining_principal": 9000,
+        "monthly_payment": 1050,
+        "remaining_terms": 9,
+        "due_day": 8,
+        "overdue": false,
+        "original_principal": null,
+        "total_terms": null
+      },
+      {
+        "loan_id": "fiction-stable-b",
+        "display_name": "网贷",
+        "type": "online_loan",
+        "remaining_principal": 24600,
+        "monthly_payment": 1800,
+        "remaining_terms": 18,
+        "due_day": 20,
+        "overdue": false,
+        "original_principal": null,
+        "total_terms": null
+      }
+    ]
+  },
+  "moderate": {
+    "tier": "middle",
+    "quick": {
+      "total_debt": 200000,
+      "monthly_payment": 6000,
+      "monthly_income": 15000
+    },
+    "profile": {
+      "monthly_income": 15000,
+      "essential_expense": 3000
+    },
+    "credit_summary": {
+      "queries_3m": 4,
+      "current_overdue": false
+    },
+    "loans": [
+      {
+        "loan_id": "fiction-moderate-a",
+        "display_name": "银行借款",
+        "type": "bank_loan",
+        "remaining_principal": 200000,
+        "monthly_payment": 6000,
+        "remaining_terms": 36,
+        "due_day": 12,
+        "overdue": false,
+        "original_principal": null,
+        "total_terms": null
+      }
+    ]
+  },
+  "pressure": {
+    "tier": "stressed",
+    "quick": {
+      "total_debt": 200000,
+      "monthly_payment": 8000,
+      "monthly_income": 12000
+    },
+    "profile": {
+      "monthly_income": 12000,
+      "essential_expense": 3500
+    },
+    "credit_summary": {
+      "queries_3m": 7,
+      "current_overdue": false
+    },
+    "loans": [
+      {
+        "loan_id": "fiction-pressure-a",
+        "display_name": "网贷",
+        "type": "online_loan",
+        "remaining_principal": 90000,
+        "monthly_payment": 3000,
+        "remaining_terms": 36,
+        "due_day": 8,
+        "overdue": false,
+        "original_principal": null,
+        "total_terms": null
+      },
+      {
+        "loan_id": "fiction-pressure-b",
+        "display_name": "网贷",
+        "type": "online_loan",
+        "remaining_principal": 110000,
+        "monthly_payment": 5000,
+        "remaining_terms": 24,
+        "due_day": 20,
+        "overdue": false,
+        "original_principal": null,
+        "total_terms": null
+      }
+    ]
+  },
+  "admission": {
+    "tier": "good",
+    "quick": {
+      "total_debt": 60000,
+      "monthly_payment": 2600,
+      "monthly_income": 15000
+    },
+    "profile": {
+      "monthly_income": 15000,
+      "essential_expense": 3000
+    },
+    "credit_summary": {
+      "queries_1m": 1,
+      "queries_3m": 4,
+      "debt_ratio": 30,
+      "current_overdue": false,
+      "online_loans_active": 2,
+      "card_utilization": 40,
+      "rejected_before": false
+    },
+    "loans": [
+      {
+        "loan_id": "fiction-admission-a",
+        "display_name": "网贷",
+        "type": "online_loan",
+        "remaining_principal": 25000,
+        "monthly_payment": 1100,
+        "remaining_terms": 24,
+        "due_day": 8,
+        "overdue": false,
+        "original_principal": null,
+        "total_terms": null
+      },
+      {
+        "loan_id": "fiction-admission-b",
+        "display_name": "网贷",
+        "type": "online_loan",
+        "remaining_principal": 35000,
+        "monthly_payment": 1500,
+        "remaining_terms": 30,
+        "due_day": 20,
+        "overdue": false,
+        "original_principal": null,
+        "total_terms": null
+      }
+    ]
+  }
+}

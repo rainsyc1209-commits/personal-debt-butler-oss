@@ -1,0 +1,22 @@
+{
+  "doc_type": "repayment_plan",
+  "loans": [
+    {
+      "display_name": null,
+      "type": "online_loan",
+      "overdue": false,
+      "uncertain_fields": [
+        "original_principal",
+        "total_terms"
+      ],
+      "original_principal": 12000,
+      "total_terms": 12,
+      "remaining_principal": 9000,
+      "monthly_payment": 1050,
+      "remaining_terms": 9,
+      "due_day": 8
+    }
+  ],
+  "credit_summary": null,
+  "quote": null
+}

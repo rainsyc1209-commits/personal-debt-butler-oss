@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: windows-latest
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt
+      - run: node --test "app/tests/*.test.mjs"
+      - run: python -B app/calc/test_adapter.py
+      - run: python -B app/calc/test_credit_pdf.py
+      - run: python -B -m unittest discover -s engine/tests
+      - run: node app/tests/scan-forbidden.mjs
+
+  demo-container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build pilot image
+        run: docker build --file Dockerfile.demo --tag debt-pilot .
+      - name: Verify public session and calculation
+        run: |
+          set -o pipefail
+          docker run --detach --name debt-pilot --publish 127.0.0.1:10000:10000 debt-pilot
+          trap 'docker logs debt-pilot; docker rm --force debt-pilot' EXIT
+          address=http://127.0.0.1:10000
+          curl --fail --silent --show-error --retry 12 --retry-delay 1 --retry-all-errors --max-time 3 "$address/healthz"
+          curl --fail --silent "$address/phone" | grep -F 'data-pilot-session="practice"'
+          session=$(curl --fail --silent --request POST "$address/api/session")
+          session_id=$(jq --exit-status --raw-output '.user_id' <<< "$session")
+          jq --exit-status '.consent == null and (.messages | length == 0) and (.uploads | length == 0)' <<< "$session"
+          headers=(-H "x-session-id: $session_id" -H 'Content-Type: application/json')
+          curl --fail --silent "${headers[@]}" --data '{"privacy":true,"sensitive":true,"workspace":"debt"}' "$address/api/consent" \
+            | jq --exit-status '.consent != null'
+          curl --fail --silent "${headers[@]}" --data '{"workspace":"debt","text":"总共有12万左右，每个月要还7800，收入12800左右"}' "$address/api/chat" \
+            | jq --exit-status '.profile.display.total_debt == "120,000 元" and .profile.display.monthly_income == "12,800 元"'
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' -H "x-session-id: $session_id" \
+            -H 'Content-Type: application/pdf' --data-binary '%PDF-1.7' "$address/api/upload")
+          test "$status" = 415
+          example=$(curl --fail --silent --request POST "$address/api/demo-session")
+          example_id=$(jq --exit-status --raw-output '.user_id' <<< "$example")
+          test "$session_id" != "$example_id"
+          curl --fail --silent --header "x-session-id: $example_id" "$address/api/overview" \
+            | jq --exit-status '.summary.total_debt == 84000 and (.loans | length == 3)'
